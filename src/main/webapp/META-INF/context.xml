@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XMLWS_* 는 개발에선 환경변수(.env)에서 읽고, 운영 WAR 는 make.sh 가 값으로 치환한다. -D 로 넘기면 시작 로그에 비밀번호가 찍힌다. -->
+<Context>
+    <WatchedResource>WEB-INF/web.xml</WatchedResource>
+    <WatchedResource>${catalina.base}/conf/web.xml</WatchedResource>
+    <CookieProcessor sameSiteCookies="lax" />
+
+    <!-- 접속 허용 IP 앞자리(쉼표). 비우면 모두 허용(옛 IIS 와 같음) -->
+    <Parameter name="xmlws.allow.nets" value="${XMLWS_ALLOW_NETS}" override="false" />
+
+    <!-- 인사 DB(MAINT): GetDept·GetEmp·GetEmp2·GetKTEmp·GetKTEmp2·GetFMC·GetEPEmp·GetMAM -->
+    <Resource name="jdbc/xmlws" auth="Container" type="javax.sql.DataSource"
+              factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
+              driverClassName="oracle.jdbc.OracleDriver"
+              url="${XMLWS_DB_URL}" username="${XMLWS_DB_USER}" password="${XMLWS_DB_PASSWORD}"
+              initialSize="0" maxActive="10" maxIdle="5" minIdle="0" maxWait="10000"
+              defaultAutoCommit="true" defaultReadOnly="true"
+              testOnBorrow="true" validationQuery="SELECT 1 FROM DUAL" validationInterval="30000"
+              removeAbandoned="true" removeAbandonedTimeout="120" logAbandoned="true" />
+
+</Context>

@@ -8,3 +8,9 @@ logs/
 .claude/allow-test-edits
 
 # 커밋하는 것: .claude/settings.json, .claude/skills/, .claude/hooks/, .mcp.json
+
+# xmlws
+.env
+target/
+dist/*
+!dist/.gitkeep

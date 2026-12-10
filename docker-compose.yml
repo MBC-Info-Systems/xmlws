@@ -1,0 +1,12 @@
+services:
+  xmlws:
+    build: .
+    container_name: xmlws
+    # 워크스페이스 컨테이너의 네트워크에 합류한다(포트 publish 는 바깥 공유 호스트에 열려서 안 보인다).
+    network_mode: "container:${XMLWS_NET_CONTAINER}"
+    env_file: .env
+    environment:
+      - TZ=Asia/Seoul
+      # 운영(한국어 Windows)과 로캘을 맞춘다 - Oracle JDBC 가 이걸로 세션 NLS 를 정한다.
+      - CATALINA_OPTS=-Dfile.encoding=UTF-8 -Duser.timezone=Asia/Seoul -Duser.language=ko -Duser.country=KR -Xmx512m -Dorg.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.EnvironmentPropertySource
+    restart: unless-stopped

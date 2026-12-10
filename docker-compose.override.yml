@@ -1,0 +1,8 @@
+# 개발 모드: 이미지의 WAR 대신 워크스페이스 소스를 직접 서비스한다(JSP·JS·CSS 저장 즉시 반영, .java 는 restart.sh).
+# 경로는 바깥 호스트 기준 절대경로(XMLWS_HOST_DIR)여야 한다. mvn clean 을 하면 마운트된 classes 가 사라지니 쓰지 말 것.
+services:
+  xmlws:
+    command: ["sh", "-c", "rm -f /usr/local/tomcat/webapps/ROOT.war && exec catalina.sh run"]
+    volumes:
+      - ${XMLWS_HOST_DIR}/src/main/webapp:/usr/local/tomcat/webapps/ROOT
+      - ${XMLWS_HOST_DIR}/target/classes:/usr/local/tomcat/webapps/ROOT/WEB-INF/classes

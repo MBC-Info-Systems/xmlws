@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>kr.co.mbc</groupId>
+  <artifactId>xmlws</artifactId>
+  <version>1.0.0</version>
+  <packaging>war</packaging>
+  <name>xmlws</name>
+
+  <!-- 운영: Tomcat 11.0.29 + Corretto 21, webapps/ROOT.war(루트 /). ojdbc11 은 톰캣 lib 에 둔다. -->
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.servlet.jsp</groupId>
+      <artifactId>jakarta.servlet.jsp-api</artifactId>
+      <version>4.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- 운영 배포 파일(dist/ROOT.war)과 헷갈리지 않게 개발용 이름을 따로 둔다. -->
+    <finalName>xmlws-dev</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+        <configuration>
+          <packagingExcludes>**/.gitkeep</packagingExcludes>
+          <archive><addMavenDescriptor>false</addMavenDescriptor></archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

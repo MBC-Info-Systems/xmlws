@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+    <display-name>xmlws</display-name>
+    <request-character-encoding>UTF-8</request-character-encoding>
+    <response-character-encoding>UTF-8</response-character-encoding>
+    <!-- 같은 localhost 의 다른 개발 앱(insa-web 8080 등)과 세션 쿠키가 섞이지 않게 이름을 나눈다. -->
+    <session-config>
+        <cookie-config><name>XMLWSSESSIONID</name></cookie-config>
+    </session-config>
+</web-app>
