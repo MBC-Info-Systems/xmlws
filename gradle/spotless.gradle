@@ -1,0 +1,22 @@
+// Spotless 공통 설정 (Java → google-java-format).
+// 파생 Java 프로젝트의 build.gradle에서 다음처럼 가져다 쓴다:
+//
+//   plugins {
+//     id 'com.diffplug.spotless' version '7.0.2'
+//   }
+//   repositories { mavenCentral() }   // google-java-format 아티팩트 다운로드에 필요 (사내 미러도 가능)
+//   apply from: 'gradle/spotless.gradle'
+//
+// Maven 프로젝트라면 spotless-maven-plugin에 같은 값(googleJavaFormat,
+// excludes)을 옮겨 적용한다.
+spotless {
+  java {
+    target 'src/**/*.java'
+    // 비소유 영역 제외 (.prettierignore와 동일 취지)
+    targetExclude '.github/**', '.claude/**', 'docs/**', 'build/**'
+    googleJavaFormat()
+    removeUnusedImports()
+    trimTrailingWhitespace()
+    endWithNewline()
+  }
+}

@@ -1,0 +1,10 @@
+# Claude Code — 개인별 로컬 설정은 커밋하지 않는다
+.claude/settings.local.json
+
+# hook 관측 로그 (.claude/hooks/*.sh 가 기록)
+logs/
+
+# 테스트 보호 훅(protect-tests.sh)의 1회용 잠금 해제 마커 — 사람이 touch, 훅이 사용 직후 삭제
+.claude/allow-test-edits
+
+# 커밋하는 것: .claude/settings.json, .claude/skills/, .claude/hooks/, .mcp.json

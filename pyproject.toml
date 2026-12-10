@@ -1,0 +1,11 @@
+# Python 프로젝트 설정. 스켈레톤 단계에서는 Ruff(format + lint) 설정만 고정한다.
+# 파생 프로젝트에서 [project] 등 나머지 섹션을 채워 쓰세요.
+
+[tool.ruff]
+line-length = 100
+# 비소유 영역 제외 (.prettierignore와 동일 취지)
+extend-exclude = [".github", ".claude", "docs"]
+
+[tool.ruff.lint]
+# 기본(E: pycodestyle, F: pyflakes) + import 정렬(I)
+select = ["E", "F", "I"]

@@ -1,0 +1,74 @@
+name: "🔒 Security"
+description: "보안 관련 이슈"
+title: "[Security] "
+labels: ["security"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⚠️ **중요**: 심각한 보안 취약점은 이 템플릿 대신 비공개 채널로 보고해주세요.
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 심각도
+      options:
+        - 낮음 (Low) - 보안 개선 제안
+        - 보통 (Medium) - 잠재적 보안 이슈
+        - 높음 (High) - 보안 취약점 발견
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 보안 이슈 요약
+      placeholder: 어떤 보안 문제인가요?
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 상세 설명
+      description: 어떤 문제인지, 영향 범위, 재현 방법 등
+      placeholder: |
+        - 문제:
+        - 영향 범위:
+        - 재현 방법:
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: 예상 영향
+      placeholder: 데이터 유출 가능성, 시스템 접근 권한 문제 등
+    validations:
+      required: false
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 개선 제안
+      placeholder: 보안 패치, 설정 변경, 접근 제어 강화 등
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: urgent
+    attributes:
+      label: 긴급 처리
+      options:
+        - label: 긴급 처리가 필요합니다
+
+  - type: input
+    id: due_date
+    attributes:
+      label: 완료 목표일
+      description: 언제까지 해결하면 좋을까요? (YYYY-MM-DD 형식으로 입력)
+      placeholder: "2025-10-15"
+    validations:
+      required: true

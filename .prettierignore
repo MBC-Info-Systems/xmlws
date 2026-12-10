@@ -1,0 +1,7 @@
+# Prettier는 자기 소유 파일(ts/js/json 등)만 담당한다.
+# 비소유 영역 — GitHub 자동화·Claude 설정·문서는 손대지 않는다 (재포맷 churn 방지).
+.github/
+.claude/
+docs/
+*.md
+package-lock.json

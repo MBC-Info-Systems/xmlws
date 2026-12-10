@@ -1,0 +1,392 @@
+name: Project Automation
+
+on:
+  issues:
+    types:
+      - opened
+      - labeled
+      - unlabeled
+      - edited  # 제목 변경 시에도 실행
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  add-to-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add issue to project
+        uses: actions/add-to-project@v0.5.0
+        with:
+          project-url: https://github.com/orgs/MBC-Info-Systems/projects/9
+          github-token: ${{ secrets.PROJECT_PAT }}
+
+  set-labels-from-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-label based on title
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_PAT }}
+          script: |
+            const issue = context.payload.issue;
+            const title = issue.title;
+            const currentLabels = issue.labels.map(l => l.name);
+
+            // 타이틀 접두어 → 라벨 매핑
+            const labelMap = {
+              // 개발파트
+              '[Bug]': 'bug',
+              '[Feature]': 'feature',
+              '[Enhancement]': 'enhancement',
+              '[Docs]': 'docs',
+              '[Security]': 'security',
+              '[Discussion]': 'discussion',
+              // 정보보호파트
+              '[Infrastructure]': 'infrastructure',
+              '[Network]': 'network',
+              '[Security Policy]': 'security-policy',
+              '[Security System]': 'security-system',
+              '[Asset]': 'asset-management'
+            };
+
+            const labelsToAdd = [];
+
+            // 타이틀 접두어 기반 라벨
+            for (const [prefix, label] of Object.entries(labelMap)) {
+              if (title.startsWith(prefix)) {
+                if (!currentLabels.includes(label)) {
+                  labelsToAdd.push(label);
+                }
+                break;
+              }
+            }
+
+            // 본문에서 긴급 처리 체크박스 감지
+            const body = issue.body || '';
+            const isUrgent = /- \[X\] 긴급 처리가 필요합니다/.test(body);
+            if (isUrgent && !currentLabels.includes('urgent')) {
+              labelsToAdd.push('urgent');
+              console.log('Urgent checkbox detected in body');
+            }
+
+            if (labelsToAdd.length === 0) {
+              console.log('No labels to add');
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels: labelsToAdd
+            });
+
+            console.log(`Added labels: ${labelsToAdd.join(', ')}`);
+
+  set-fields:
+    needs: [add-to-project, set-labels-from-title]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set Status, Issue Type, and Due Date
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_PAT }}
+          script: |
+            const issue = context.payload.issue;
+            const title = issue.title;
+            const body = issue.body || '';
+            const labels = issue.labels.map(label => label.name);
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issueNumber = issue.number;
+            const author = issue.user.login;
+
+            // 1. 담당자(Assignee) 자동 할당
+            if (!issue.assignees || issue.assignees.length === 0) {
+              console.log(`Assigning author @${author} as default assignee`);
+              await github.rest.issues.addAssignees({
+                owner: owner,
+                repo: repo,
+                issue_number: issueNumber,
+                assignees: [author]
+              });
+              console.log(`Assigned @${author}`);
+            } else {
+              console.log(`Assignee exists: ${issue.assignees.map(a => a.login).join(', ')}`);
+            }
+
+            // 2. Due Date 추출 (YYYY-MM-DD 형식)
+            const dueDateMatch = body.match(/### 완료 목표일[\s\S]*?([\d]{4}-[\d]{2}-[\d]{2})/);
+            const dueDate = dueDateMatch ? dueDateMatch[1] : null;
+            console.log(`Due Date: ${dueDate}`);
+
+            // 3. Status 결정: 이슈 생성(opened) 시에만 설정 (편집/라벨 변경 시 기존 상태 유지)
+            const isOpened = context.payload.action === 'opened';
+            const isUrgent = labels.includes('urgent') || /- \[X\] 긴급 처리가 필요합니다/.test(body);
+            const status = isUrgent ? 'To Do' : 'Backlog';
+
+            // 4. Issue Type 결정: 타이틀 접두어 우선, 라벨 기반 폴백
+            let issueType = null;
+
+            // 타이틀 접두어 기반
+            const titleTypeMap = {
+              '[Bug]': 'Bug',
+              '[Feature]': 'Feature',
+              '[Enhancement]': 'Enhancement',
+              '[Docs]': 'Docs',
+              '[Security]': 'Security',
+              '[Discussion]': 'Discussion',
+              '[Infrastructure]': 'Infrastructure',
+              '[Network]': 'Network',
+              '[Security Policy]': 'Security Policy',
+              '[Security System]': 'Security System',
+              '[Asset]': 'Asset Management'
+            };
+
+            for (const [prefix, type] of Object.entries(titleTypeMap)) {
+              if (title.startsWith(prefix)) {
+                issueType = type;
+                break;
+              }
+            }
+
+            // 라벨 기반 폴백
+            if (!issueType) {
+              const labelTypeMap = {
+                'bug': 'Bug',
+                'feature': 'Feature',
+                'enhancement': 'Enhancement',
+                'docs': 'Docs',
+                'security': 'Security',
+                'discussion': 'Discussion',
+                'infrastructure': 'Infrastructure',
+                'network': 'Network',
+                'security-policy': 'Security Policy',
+                'security-system': 'Security System',
+                'asset-management': 'Asset Management'
+              };
+
+              for (const [label, type] of Object.entries(labelTypeMap)) {
+                if (labels.includes(label)) {
+                  issueType = type;
+                  break;
+                }
+              }
+            }
+
+            console.log(`Status: ${status}`);
+            console.log(`Issue Type: ${issueType || 'None'}`);
+
+            // 5. GraphQL로 프로젝트 정보 조회
+            const projectQuery = `
+              query {
+                organization(login: "MBC-Info-Systems") {
+                  projectV2(number: 9) {
+                    id
+                    statusField: field(name: "Status") {
+                      ... on ProjectV2SingleSelectField {
+                        id
+                        options {
+                          id
+                          name
+                        }
+                      }
+                    }
+                    typeField: field(name: "Issue Type") {
+                      ... on ProjectV2SingleSelectField {
+                        id
+                        options {
+                          id
+                          name
+                        }
+                      }
+                    }
+                    dueDateField: field(name: "완료 목표일") {
+                      ... on ProjectV2Field {
+                        id
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const projectData = await github.graphql(projectQuery);
+            const project = projectData.organization.projectV2;
+            const statusField = project.statusField;
+            const typeField = project.typeField;
+            const dueDateField = project.dueDateField;
+
+            // Iteration 필드는 별도 조회 (필드가 없을 수 있음)
+            let iterationField = null;
+            try {
+              const iterQuery = `
+                query {
+                  organization(login: "MBC-Info-Systems") {
+                    projectV2(number: 9) {
+                      field(name: "Week") {
+                        ... on ProjectV2IterationField {
+                          id
+                          configuration {
+                            iterations {
+                              id
+                              title
+                              startDate
+                              duration
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              `;
+              const iterData = await github.graphql(iterQuery);
+              iterationField = iterData.organization.projectV2.field;
+            } catch (e) {
+              console.log('Iteration 필드가 프로젝트에 없습니다. 건너뜁니다.');
+            }
+
+            // 6. 이슈의 프로젝트 아이템 ID 조회 (리트라이 포함)
+            let projectItem = null;
+            let retries = 3;
+
+            while (retries > 0 && !projectItem) {
+              const itemQuery = `
+                query {
+                  node(id: "${issue.node_id}") {
+                    ... on Issue {
+                      projectItems(first: 10) {
+                        nodes {
+                          id
+                          project {
+                            id
+                            number
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              `;
+
+              const itemData = await github.graphql(itemQuery);
+              projectItem = itemData.node.projectItems.nodes.find(
+                item => item.project.number === 9
+              );
+
+              if (!projectItem) {
+                console.log(`Issue not in project yet, waiting... (${retries} retries left)`);
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                retries--;
+              }
+            }
+
+            if (!projectItem) {
+              throw new Error('Issue not added to project after multiple retries');
+            }
+
+            // 7. Status 설정 — 이슈 생성 시에만 (편집/라벨 변경 시 기존 상태 덮어쓰기 방지)
+            if (isOpened && statusField) {
+              const statusOption = statusField.options.find(opt => opt.name === status);
+              if (statusOption) {
+                await github.graphql(`
+                  mutation {
+                    updateProjectV2ItemFieldValue(
+                      input: {
+                        projectId: "${project.id}"
+                        itemId: "${projectItem.id}"
+                        fieldId: "${statusField.id}"
+                        value: { singleSelectOptionId: "${statusOption.id}" }
+                      }
+                    ) { projectV2Item { id } }
+                  }
+                `);
+                console.log(`Status set to ${status}`);
+              }
+            } else if (!isOpened) {
+              console.log('Skipping Status update (not a new issue)');
+            }
+
+            // 8. Issue Type 설정
+            if (issueType && typeField) {
+              const typeOption = typeField.options.find(opt => opt.name === issueType);
+              if (typeOption) {
+                await github.graphql(`
+                  mutation {
+                    updateProjectV2ItemFieldValue(
+                      input: {
+                        projectId: "${project.id}"
+                        itemId: "${projectItem.id}"
+                        fieldId: "${typeField.id}"
+                        value: { singleSelectOptionId: "${typeOption.id}" }
+                      }
+                    ) { projectV2Item { id } }
+                  }
+                `);
+                console.log(`Issue Type set to ${issueType}`);
+              } else {
+                console.log(`Warning: Issue Type option "${issueType}" not found`);
+              }
+            }
+
+            // 9. Due Date 설정
+            if (dueDate && dueDateField) {
+              try {
+                await github.graphql(`
+                  mutation {
+                    updateProjectV2ItemFieldValue(
+                      input: {
+                        projectId: "${project.id}"
+                        itemId: "${projectItem.id}"
+                        fieldId: "${dueDateField.id}"
+                        value: { date: "${dueDate}" }
+                      }
+                    ) { projectV2Item { id } }
+                  }
+                `);
+                console.log(`Due Date set to ${dueDate}`);
+              } catch (e) {
+                console.log(`Warning: Due Date 설정 실패 (${e.message}) - 다른 필드는 정상 처리됨`);
+              }
+            } else if (!dueDateField) {
+              console.log('Warning: Due Date field not found in project');
+            } else if (!dueDate) {
+              console.log('No due date found in issue body');
+            }
+
+            // 10. urgent(To Do) 이슈 생성 시 현재 Iteration 자동 설정
+            if (isOpened && status === 'To Do' && iterationField) {
+              const today = new Date();
+              const iterations = iterationField.configuration.iterations;
+              const currentIteration = iterations.find(iter => {
+                const start = new Date(iter.startDate);
+                const end = new Date(start);
+                end.setDate(end.getDate() + iter.duration);
+                return today >= start && today < end;
+              });
+
+              if (currentIteration) {
+                try {
+                  await github.graphql(`
+                    mutation {
+                      updateProjectV2ItemFieldValue(
+                        input: {
+                          projectId: "${project.id}"
+                          itemId: "${projectItem.id}"
+                          fieldId: "${iterationField.id}"
+                          value: { iterationId: "${currentIteration.id}" }
+                        }
+                      ) { projectV2Item { id } }
+                    }
+                  `);
+                  console.log(`Iteration set to ${currentIteration.title}`);
+                } catch (e) {
+                  console.log(`Warning: Iteration 설정 실패 (${e.message})`);
+                }
+              }
+            }
+
+            console.log('Project automation completed');

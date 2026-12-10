@@ -1,0 +1,14 @@
+name: "💬 간단 이슈"
+description: "간단한 요청이나 질문"
+title: ""
+labels: ["discussion"]
+assignees: []
+
+body:
+  - type: textarea
+    id: content
+    attributes:
+      label: 내용
+      placeholder: 질문, 제안, 논의하고 싶은 내용 등
+    validations:
+      required: true

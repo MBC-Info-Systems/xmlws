@@ -1,0 +1,47 @@
+name: "💬 업무협의"
+description: "본격 이슈 생성 전 업무 협의 및 논의"
+title: "[Discussion] "
+labels: ["discussion"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > 💡 **안내**: 업무협의가 구체적인 업무로 연결될 경우, 별도 이슈를 생성해주세요.
+
+  - type: input
+    id: topic
+    attributes:
+      label: 주제
+      placeholder: 협의할 주제를 입력해주세요
+    validations:
+      required: true
+
+  - type: textarea
+    id: content
+    attributes:
+      label: 내용
+      description: 협의 배경, 논의 사항, 의견 등을 자유롭게 작성해주세요
+      placeholder: |
+        - 배경:
+        - 논의 사항:
+        - 의견/제안:
+    validations:
+      required: true
+
+  - type: input
+    id: meeting_date
+    attributes:
+      label: 협의 일자
+      description: 협의 예정일 (YYYY-MM-DD 형식으로 입력)
+      placeholder: "2025-10-15"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: urgent
+    attributes:
+      label: 긴급 처리
+      options:
+        - label: 긴급 처리가 필요합니다

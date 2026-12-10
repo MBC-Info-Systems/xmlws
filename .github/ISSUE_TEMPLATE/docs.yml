@@ -1,0 +1,62 @@
+name: "📝 Documentation"
+description: "문서 관련 작업"
+title: "[Docs] "
+labels: ["docs"]
+assignees: []
+
+body:
+  - type: dropdown
+    id: doc_type
+    attributes:
+      label: 문서 유형
+      options:
+        - 새 문서 작성
+        - 기존 문서 수정
+        - 문서 오류 수정
+        - API 문서
+        - 사용자 가이드
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 요약
+      placeholder: 어떤 문서 작업이 필요한가요?
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 상세 설명
+      description: 어떤 문서를, 어디에, 어떤 내용으로 작성/수정해야 하나요?
+      placeholder: |
+        - 대상 문서:
+        - 작업 내용:
+    validations:
+      required: true
+
+  - type: textarea
+    id: reference
+    attributes:
+      label: 참고 자료
+      description: 관련 링크나 참고 자료가 있다면 첨부해주세요
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: urgent
+    attributes:
+      label: 긴급 처리
+      options:
+        - label: 긴급 처리가 필요합니다
+
+  - type: input
+    id: due_date
+    attributes:
+      label: 완료 목표일
+      description: 언제까지 완료하면 좋을까요? (YYYY-MM-DD 형식으로 입력)
+      placeholder: "2025-10-15"
+    validations:
+      required: true

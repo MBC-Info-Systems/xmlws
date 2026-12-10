@@ -1,0 +1,59 @@
+name: "🔧 Enhancement"
+description: "기능 개선 및 최적화"
+title: "[Enhancement] "
+labels: ["enhancement"]
+assignees: []
+
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: 개선 요약
+      placeholder: 어떤 부분을 개선하고 싶으신가요?
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 현재 상황
+      description: 현재는 어떻게 작동하나요?
+      placeholder: 예) 현재는 수동으로 처리해야 함
+    validations:
+      required: false
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안하는 개선 방향
+      description: 어떻게 개선하면 좋을까요?
+      placeholder: 예) 자동화하여 작업 시간 단축
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 우선순위
+      options:
+        - 높음 (긴급)
+        - 보통
+        - 낮음 (여유있을 때)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: urgent
+    attributes:
+      label: 긴급 처리
+      options:
+        - label: 긴급 처리가 필요합니다
+
+  - type: input
+    id: due_date
+    attributes:
+      label: 완료 목표일
+      description: 언제까지 완료하면 좋을까요? (YYYY-MM-DD 형식으로 입력)
+      placeholder: "2025-10-15"
+    validations:
+      required: true

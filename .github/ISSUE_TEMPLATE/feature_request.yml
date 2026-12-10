@@ -1,0 +1,66 @@
+name: "✨ Feature Request"
+description: "새로운 기능 개발 요청"
+title: "[Feature] "
+labels: ["feature"]
+assignees: []
+
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: 개요
+      placeholder: 간단한 요약 입력
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 우선순위
+      options:
+        - 높음 (긴급)
+        - 보통
+        - 낮음 (여유있을 때)
+      default: 1
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 상세 설명
+      description: 왜 필요한가요? 어떻게 사용될 예정인가요?
+      placeholder: |
+        - 배경:
+        - 기대 효과:
+        - 참고 자료:
+    validations:
+      required: true
+
+  - type: textarea
+    id: dod
+    attributes:
+      label: 완료 기준 (DoD)
+      description: 이 기능이 "완료"되었다고 판단할 수 있는 기준 (선택)
+      placeholder: |
+        - [ ] 기능 구현 완료
+        - [ ] 테스트 작성
+        - [ ] 코드 리뷰 완료
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: urgent
+    attributes:
+      label: 긴급 처리
+      options:
+        - label: 긴급 처리가 필요합니다
+
+  - type: input
+    id: due_date
+    attributes:
+      label: 완료 목표일
+      description: 언제까지 완료하면 좋을까요? (YYYY-MM-DD 형식으로 입력)
+      placeholder: "2025-10-15"
+    validations:
+      required: true

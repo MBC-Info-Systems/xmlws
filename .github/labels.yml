@@ -1,0 +1,43 @@
+# ==========================================
+# 개발파트 핵심 라벨
+# ==========================================
+
+- name: bug
+  color: "d73a4a"
+  description: "버그 수정"
+
+- name: feature
+  color: "0e8a16"
+  description: "신규 기능 개발"
+
+- name: urgent
+  color: "b60205"
+  description: "긴급 이슈"
+
+- name: docs
+  color: "0075ca"
+  description: "문서 관련 작업"
+
+- name: discussion
+  color: "cfd3d7"
+  description: "의견 수렴 및 논의"
+# 추가 라벨 (필요시 사용)
+# - name: enhancement
+#   color: "fbca04"
+#   description: "기능 개선 및 최적화"
+
+# - name: security
+#   color: "5319e7"
+#   description: "보안 관련"
+
+# - name: refactor
+#   color: "1d76db"
+#   description: "리팩토링 필요"
+
+# - name: test
+#   color: "e4e669"
+#   description: "테스트 관련"
+
+# - name: wontfix
+#   color: "ffffff"
+#   description: "수정/해결하지 않음"

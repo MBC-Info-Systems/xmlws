@@ -1,0 +1,34 @@
+# 포맷/린트 CI 게이트 — 로컬에 도구가 없어 못 잡는 문제를 PR 단계에서 차단한다.
+# Makefile의 lint 타깃(fan-out)을 그대로 사용하므로 로컬과 기준이 동일하다.
+# prettier 버전은 Makefile에서, ruff 버전은 아래 env에서 고정한다(올릴 땐 재정규화와 한 커밋으로).
+name: format-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+env:
+  RUFF_VERSION: '0.15.21'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install ruff (pinned)
+        run: pip install "ruff==${RUFF_VERSION}"
+
+      # Java(Spotless)는 gradlew/mvnw가 있는 파생 프로젝트에서만 실행됨 (Makefile이 자동 skip)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: make lint
+        run: make lint

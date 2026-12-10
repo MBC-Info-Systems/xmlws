@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🙋‍♂️ 질문/논의
+    url: https://github.com/ORG/REPO/discussions
+    about: 자유로운 질문이나 논의는 Discussions를 활용하세요.
