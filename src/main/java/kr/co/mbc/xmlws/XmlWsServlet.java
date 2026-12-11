@@ -11,6 +11,7 @@ import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -21,6 +22,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -79,9 +82,19 @@ public class XmlWsServlet extends HttpServlet {
         }
         String path = req.getPathInfo() == null ? "" : req.getPathInfo();
         String name = path.substring(path.lastIndexOf('/') + 1);
-        if (name.isEmpty() || name.equalsIgnoreCase("WebService2.asmx")) {
-            testPage(resp);
-            return;
+        String soap = null;
+        if (name.isEmpty() || name.toLowerCase().endsWith(".asmx")) {
+            // 옛 exe 는 웹 참조(SOAP)로 .asmx 자체에 POST 하고 메서드 이름은 SOAPAction·본문에 싣는다
+            String[] sm = soapMethod(req);
+            if (sm != null) {
+                name = sm[0];
+                soap = sm[1];
+            } else if (req.getParameter("op") != null) {
+                name = req.getParameter("op");
+            } else {
+                testPage(resp);
+                return;
+            }
         }
         Method m = find(name);
         if (m == null) {
@@ -100,11 +113,59 @@ public class XmlWsServlet extends HttpServlet {
             String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage().trim();
             body = "<Error>" + esc(msg) + "</Error>" + NL;
         }
-        resp.setContentType("text/xml; charset=utf-8");
         resp.setHeader("Cache-Control", "private, max-age=0");
         PrintWriter w = resp.getWriter();
+        if (soap != null) {
+            String mn = canonical(name);
+            resp.setContentType((soap.equals(SOAP12) ? "application/soap+xml" : "text/xml") + "; charset=utf-8");
+            w.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
+            w.write("<soap:Envelope xmlns:soap=\"" + soap + "\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+                    + " xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"><soap:Body>");
+            w.write("<" + mn + "Response xmlns=\"http://tempuri.org/\"><" + mn + "Result>");
+            // 결과 루트(XmlDataA·Error)는 네임스페이스가 없으므로 기본 네임스페이스를 끊는다(.NET 과 같음)
+            w.write(body.replaceFirst("^<(XmlDataA|Error)", "<$1 xmlns=\"\""));
+            w.write("</" + mn + "Result></" + mn + "Response></soap:Body></soap:Envelope>");
+            return;
+        }
+        resp.setContentType("text/xml; charset=utf-8");
         w.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>" + NL);
         w.write(body);
+    }
+
+    private static final String SOAP11 = "http://schemas.xmlsoap.org/soap/envelope/";
+    private static final String SOAP12 = "http://www.w3.org/2003/05/soap-envelope";
+    private static final Pattern BODY_METHOD = Pattern.compile("<(?:[\\w.-]+:)?Body[^>]*>\\s*<(?:[\\w.-]+:)?([\\w]+)");
+    private static final Pattern CT_ACTION = Pattern.compile("action\\s*=\\s*\"?([^\";]+)");
+
+    // SOAP 요청이면 {메서드 이름, 봉투 네임스페이스}, 아니면 null. 이름은 SOAPAction(1.1)·Content-Type action(1.2)·본문 첫 요소 순으로 찾는다.
+    private static String[] soapMethod(HttpServletRequest req) throws IOException {
+        if (!"POST".equals(req.getMethod())) return null;
+        String ct = req.getContentType() == null ? "" : req.getContentType().toLowerCase();
+        boolean v12 = ct.startsWith("application/soap+xml");
+        String action = req.getHeader("SOAPAction");
+        if (v12) {
+            Matcher a = CT_ACTION.matcher(req.getContentType());
+            if (a.find()) action = a.group(1);
+        }
+        String name = null;
+        if (action != null) {
+            action = action.replace("\"", "").trim();
+            name = action.substring(action.lastIndexOf('/') + 1);
+        }
+        if ((name == null || name.isEmpty()) && (v12 || ct.startsWith("text/xml"))) {
+            byte[] buf = req.getInputStream().readNBytes(65536);
+            Matcher b = BODY_METHOD.matcher(new String(buf, StandardCharsets.UTF_8));
+            if (b.find()) name = b.group(1);
+        }
+        if (name == null || name.isEmpty()) return null;
+        return new String[] {name, v12 ? SOAP12 : SOAP11};
+    }
+
+    private static String canonical(String name) {
+        for (String k : METHODS.keySet()) {
+            if (k.equalsIgnoreCase(name)) return k;
+        }
+        return name;
     }
 
     // 옛 ASMX 도움말 페이지처럼 메서드 목록과 [호출] 버튼을 보여 준다.

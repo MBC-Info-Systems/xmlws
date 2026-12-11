@@ -5,7 +5,7 @@
 
 ## 호출 주소
 
-경로의 마지막 이름이 메서드다. 옛 주소(`/WebService2.asmx/GetDept`)와 새 주소(`/GetDept`)가 둘 다 된다. GET·POST 모두 받고, 이름의 대소문자는 가리지 않는다.
+경로의 마지막 이름이 메서드다(옛 exe 의 SOAP 호출은 아래 "옛 exe 호환"). 옛 주소(`/WebService2.asmx/GetDept`)와 새 주소(`/GetDept`)가 둘 다 된다. GET·POST 모두 받고, 이름의 대소문자는 가리지 않는다.
 
 | 메서드 | 조회 뷰 (MAINT) |
 |---|---|
@@ -18,7 +18,17 @@
 | `GetEPEmp` | `V_GETEPEMP` |
 | `GetMAM` | `V_MAM_EMP` |
 
-- `/` 또는 `/WebService2.asmx` 는 메서드 목록과 [호출] 버튼이 있는 테스트 화면이다.
+### 옛 exe 호환 (SOAP)
+
+옛 exe 는 .NET 웹 참조로 만들어져 주소를 `http://…/WebService2.asmx` 까지만 쓰고 메서드 이름을 요청 안에 싣는다. 끝이 `.asmx` 인 주소(`/misXmlWebService/WebService2.asmx` 등 앞 경로 무관)로 오면 아래 순서로 메서드를 찾아 같은 결과를 낸다.
+
+| 호출 방식 | 메서드 이름을 찾는 곳 | 응답 |
+|---|---|---|
+| SOAP 1.1 (`text/xml`) | `SOAPAction: "http://tempuri.org/GetEmp"` 헤더, 없으면 본문 `soap:Body` 첫 요소 | 옛 ASMX 와 같은 SOAP 봉투(`GetEmpResponse` > `GetEmpResult` > `XmlDataA xmlns=""`) |
+| SOAP 1.2 (`application/soap+xml`) | Content-Type 의 `action=`, 없으면 본문 | 위와 같음(봉투 네임스페이스만 1.2) |
+| `?op=GetEmp` | 쿼리 | 경로형과 같은 XML |
+
+- 그 밖에 `/` 또는 `/WebService2.asmx` 를 그냥 열면 메서드 목록과 [호출] 버튼이 있는 테스트 화면이다.
 - 옛 서비스의 `GetMeetingRoom`(그룹웨어 DB)은 옮기지 않았다. `GetPic1`·`GetPic2` 는 옛 소스에서도 막혀 있던 메서드다. 셋 다 옛 ASMX 와 같은 500 + 문구로 응답한다.
 
 ## 응답 형식
