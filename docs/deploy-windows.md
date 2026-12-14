@@ -139,7 +139,7 @@ Start-Service Tomcat11
 
 | 주소 | 기대 결과 |
 |---|---|
-| `http://localhost/` | 메서드 목록(테스트 화면) |
+| `http://localhost/` | 404 `Not Found`(메서드 목록은 공개하지 않음) |
 | `http://localhost/GetDept` | `<XmlDataA>` 로 시작하는 XML |
 | `http://localhost/WebService2.asmx/GetDept` | 위와 같음(옛 주소 호환) |
 

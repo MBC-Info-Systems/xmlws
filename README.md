@@ -28,7 +28,7 @@
 | SOAP 1.2 (`application/soap+xml`) | Content-Type 의 `action=`, 없으면 본문 | 위와 같음(봉투 네임스페이스만 1.2) |
 | `?op=GetEmp` | 쿼리 | 경로형과 같은 XML |
 
-- 그 밖에 `/` 또는 `/WebService2.asmx` 를 그냥 열면 메서드 목록과 [호출] 버튼이 있는 테스트 화면이다.
+- `/` 나 `/WebService2.asmx` 를 그냥 열면 404 다(메서드 목록은 외부에 노출하지 않는다).
 - 옛 서비스의 `GetMeetingRoom`(그룹웨어 DB)은 옮기지 않았다. `GetPic1`·`GetPic2` 는 옛 소스에서도 막혀 있던 메서드다. 셋 다 옛 ASMX 와 같은 500 + 문구로 응답한다.
 
 ## 응답 형식

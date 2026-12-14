@@ -92,7 +92,10 @@ public class XmlWsServlet extends HttpServlet {
             } else if (req.getParameter("op") != null) {
                 name = req.getParameter("op");
             } else {
-                testPage(resp);
+                // 메서드 목록은 외부에 노출하지 않는다(sendError 는 톰캣 버전이 찍힌 기본 화면을 낸다)
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                resp.setContentType("text/plain; charset=utf-8");
+                resp.getWriter().write("Not Found");
                 return;
             }
         }
@@ -166,27 +169,6 @@ public class XmlWsServlet extends HttpServlet {
             if (k.equalsIgnoreCase(name)) return k;
         }
         return name;
-    }
-
-    // 옛 ASMX 도움말 페이지처럼 메서드 목록과 [호출] 버튼을 보여 준다.
-    private static void testPage(HttpServletResponse resp) throws IOException {
-        StringBuilder h = new StringBuilder();
-        h.append("<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\"><title>xmlws</title><style>")
-         .append("body{font-family:'맑은 고딕',sans-serif;margin:24px;color:#222}h1{font-size:20px;margin:0 0 4px}")
-         .append("p{color:#666;font-size:13px;margin:0 0 16px}table{border-collapse:collapse;font-size:14px}")
-         .append("th,td{border:1px solid #ddd;padding:7px 12px;text-align:left}th{background:#f3f6fa}")
-         .append("code{font-size:13px;color:#444}a.b{display:inline-block;padding:3px 12px;border:1px solid #0d6efd;border-radius:4px;color:#0d6efd;text-decoration:none}")
-         .append("a.b:hover{background:#0d6efd;color:#fff}</style></head><body>")
-         .append("<h1>xmlws</h1><p>옛 IIS WebService2.asmx 대체. 아래 주소를 그대로 호출하면 XML 이 내려온다.</p>")
-         .append("<table><tr><th>메서드</th><th>호출 주소</th><th></th></tr>");
-        for (String m : METHODS.keySet()) {
-            String url = "/" + m;
-            h.append("<tr><td>").append(m).append("</td><td><code>").append(url)
-             .append("</code></td><td><a class=\"b\" href=\"").append(url).append("\" target=\"_blank\">호출</a></td></tr>");
-        }
-        h.append("</table></body></html>");
-        resp.setContentType("text/html; charset=utf-8");
-        resp.getWriter().write(h.toString());
     }
 
     private static Method find(String name) {
